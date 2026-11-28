@@ -2,14 +2,13 @@ namespace BPP.Setup.Pages;
 
 /// <summary>
 /// Test-installation notice, the BPP MIT licence (selectable text, with buttons to save and print it) and its
-/// acceptance ("Zainstaluj" needs the checkbox; touching the disabled button makes the checkbox blink), and the
-/// optional demo data with its theme (on by default, with Lem's or the Witcher's world picked at random), and
-/// the choice to start BPP at every sign-in (on by default, with a note about the memory it takes).
+/// acceptance ("Zainstaluj" needs the checkbox; touching the disabled button makes the checkbox blink), a note
+/// on BPP's setup wizard (admin account, optional demo data), and the choice to start BPP at every sign-in (on by default, with a note about the memory it takes).
 /// </summary>
 internal sealed class WelcomePage : Page
 {
-    /// <summary>Keeps the licence text readable now that the demo data rows sit below it.</summary>
-    public override int ExtraHeight => 222;
+    /// <summary>Keeps the licence text readable with the rows below it.</summary>
+    public override int ExtraHeight => 180;
 
     private static readonly Color BlinkColour = Color.FromArgb(0xFF, 0xD5, 0x4F);
     private const int BlinkHalfPeriods = 6; // three flashes
@@ -18,7 +17,7 @@ internal sealed class WelcomePage : Page
 
     /// <param name="installerVersion">Version of this installer, e.g. 0.3.3.</param>
     /// <param name="imageTag">Version of BPP it installs (the image tag), empty in development builds.</param>
-    public WelcomePage(Action<string?, bool> install, string licence, string installerVersion, string imageTag)
+    public WelcomePage(Action<bool> install, string licence, string installerVersion, string imageTag)
     {
         AddRow(Title("Zainstaluj BPP (wersja do testów)"));
         AddRow(Body(imageTag.Length > 0
@@ -61,29 +60,9 @@ internal sealed class WelcomePage : Page
         };
         AddRow(accept);
 
-        // optional demo data: BPP's own generator, run once at the first start; on unless the user unticks it
-        var demo = new CheckBox
-        {
-            Text = "Wypełnij BPP przykładowymi danymi:",
-            Checked = true,
-            AutoSize = true,
-            Margin = new Padding(0, 4, 6, 0),
-        };
-        var theme = new ComboBox
-        {
-            DropDownStyle = ComboBoxStyle.DropDownList,
-            Width = 260,
-            Margin = new Padding(0, 1, 0, 0),
-        };
-        foreach (var t in BPP.Core.DemoThemes.All) theme.Items.Add(t.Label);
-        theme.SelectedIndex = BPP.Core.DemoThemes.PreselectedIndex(Random.Shared);
-        demo.CheckedChanged += (_, _) => theme.Enabled = demo.Checked;
-        var demoRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
-        demoRow.Controls.Add(demo);
-        demoRow.Controls.Add(theme);
-        AddRow(demoRow);
-        AddRow(Body("Przykładowe dane to ok. 200 autorów i 1500 publikacji w fikcyjnej uczelni — do obejrzenia " +
-                    "BPP bez wpisywania własnych. Bez nich BPP startuje puste."));
+        // demo data is no longer the installer's business: BPP's own setup wizard offers it on an empty database
+        AddRow(Body("Przy pierwszym otwarciu BPP w przeglądarce zobaczysz kreator pierwszego uruchomienia: " +
+                    "założysz w nim konto administratora i możesz wypełnić BPP przykładowymi danymi."));
 
         var autostart = new CheckBox
         {
@@ -99,7 +78,7 @@ internal sealed class WelcomePage : Page
                     "„Zatrzymaj”."));
 
         var installButton = Action("Zainstaluj",
-            () => install(demo.Checked ? BPP.Core.DemoThemes.All[theme.SelectedIndex].Key : null, autostart.Checked));
+            () => install(autostart.Checked));
         installButton.Enabled = false;
         accept.CheckedChanged += (_, _) => installButton.Enabled = accept.Checked;
         AddButtons(installButton);

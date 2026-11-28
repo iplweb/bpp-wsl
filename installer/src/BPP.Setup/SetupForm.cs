@@ -138,14 +138,10 @@ internal sealed class SetupForm : Form
 
     private void Install() => RunFlow(f => f.RunAsync());
 
-    /// <summary>"Zainstaluj" on the welcome page; <paramref name="demoTheme"/> is null when demo data was not ticked.</summary>
-    private void InstallWith(string? demoTheme, bool autostart)
+    /// <summary>"Zainstaluj" on the welcome page.</summary>
+    private void InstallWith(bool autostart)
     {
-        if (_flow != null)
-        {
-            _flow.DemoTheme = demoTheme;
-            _flow.Autostart = autostart;
-        }
+        if (_flow != null) _flow.Autostart = autostart;
         Install();
     }
 

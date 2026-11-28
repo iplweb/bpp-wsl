@@ -54,16 +54,12 @@ internal sealed class InstallerFlow
         _args = args;
         // "--install-anyway" (after a restart): the user already accepted too little RAM / disk
         _state = new InstallerState { InstallAnyway = args.InstallAnyway };
-        DemoTheme = args.Demo;
         Autostart = args.Autostart;
         _wsl.LogLine += _ui.AppendLog; // raised from two pump threads; AppendLog is thread-safe
         _keepAlive.Log += _ui.AppendLog;
     }
 
     public bool IsRunning { get; private set; }
-
-    /// <summary>Demo data theme chosen on the welcome page (or carried over a restart with <c>--demo</c>); null = none.</summary>
-    public string? DemoTheme { get; set; }
 
     /// <summary>"Start BPP when I sign in to Windows" from the welcome page (or carried over a restart).</summary>
     public bool Autostart { get; set; }
@@ -219,7 +215,7 @@ internal sealed class InstallerFlow
             case Step.ScheduleResume:
                 // BPP.exe in the program folder: the copy the mini installer downloaded may be gone after the restart
                 _registration.SetRunOnce(
-                    $"\"{AppPaths.TrayExe}\" {(_args with { InstallAnyway = s.InstallAnyway, Demo = DemoTheme, Autostart = Autostart }).ResumeCommandArgs()}");
+                    $"\"{AppPaths.TrayExe}\" {(_args with { InstallAnyway = s.InstallAnyway, Autostart = Autostart }).ResumeCommandArgs()}");
                 return s;
 
             case Step.CheckDistro:
@@ -698,8 +694,7 @@ internal sealed class InstallerFlow
             var hosts = HostList.ToCsv(LocalHosts.Current());
             string? error = null;
             var ready = false;
-            var demo = DemoThemes.IsValid(DemoTheme) ? " --demo " + DemoTheme : "";
-            await foreach (var ev in _wsl.RunCtlAsync("init --hosts " + hosts + demo, cts.Token))
+            await foreach (var ev in _wsl.RunCtlAsync("init --hosts " + hosts, cts.Token))
             {
                 _ui.AppendLog($"[{ev.Step}] {ev.Message}");
                 if (ev.Step == "error") error = ev.Message;

@@ -117,7 +117,8 @@ check_wizard() {
     --data-urlencode "password2=E2e-Haslo-7319!xq" \
     "$base/setup/step/admin_user/" || echo "000")
   # Kreator (django-first-run-wizard): POST tworzy admina, loguje go i przekierowuje
-  # na /; middleware kieruje wtedy zalogowanego admina na /setup/step/uczelnia/.
+  # na /; middleware kieruje wtedy zalogowanego admina na /setup/step/dane_demo/ (BPP od 202611.1410:
+  # pytanie o dane demo, potem uczelnia).
   if [ "$code" != 302 ]; then
     fail "$base: POST admin_user -> $code '${location:-}' (oczekiwano 302; 403 = CSRF), odpowiedz: $post_body"
     return 0
@@ -126,10 +127,10 @@ check_wizard() {
     /*) location="$base$location" ;;
   esac
   next="$(curl -sk -c "$jar" -b "$jar" -o /dev/null -w '%{redirect_url}' "$location" || true)"
-  if [[ "$next" == *"/setup/step/uczelnia/"* ]]; then
+  if [[ "$next" == *"/setup/step/dane_demo/"* ]]; then
     pass "$base: POST admin_user -> 302 $location -> $next"
   else
-    fail "$base: po POST admin_user ($location) redirect '$next' (oczekiwano /setup/step/uczelnia/)"
+    fail "$base: po POST admin_user ($location) redirect '$next' (oczekiwano /setup/step/dane_demo/)"
   fi
 }
 

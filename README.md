@@ -73,9 +73,6 @@ z folderu zamiast je pobierać (sumy kontrolne sprawdza tak samo).
 1. Pobierz `BPP-Setup-<wersja>.exe` i kliknij go dwukrotnie. Przeczytaj
    licencję MIT oprogramowania BPP i zaznacz jej akceptację (BPP jest
    dostarczane „tak jak jest”, bez gwarancji i bez odpowiedzialności autora).
-   Możesz też zaznaczyć **Wypełnij BPP przykładowymi danymi** i wybrać motyw
-   (polska uczelnia, świat Stanisława Lema, świat Wiedźmina): ok. 200 autorów
-   i 1500 publikacji w fikcyjnej uczelni. Bez tego BPP startuje puste.
 2. Jeśli Windows pokaże niebieskie okno **„System Windows ochronił ten
    komputer”**, kliknij **Więcej informacji → Uruchom mimo to**. (Pojawia się,
    bo program nie jest jeszcze podpisany.)
@@ -118,10 +115,13 @@ certyfikat jest wystawiony lokalnie. Kliknij **Zaawansowane → Przejdź do
 localhost** albo dodaj certyfikat później: menu ikonki BPP → **Dodaj
 certyfikat BPP**.
 
-Pojawi się **kreator konfiguracji BPP**: załóż konto administratora i wpisz
-dane uczelni (z danymi przykładowymi uczelnia już jest — kreator pyta tylko
-o konto administratora). Zrób to od razu — dopóki konta nie ma, kreator może otworzyć
-każdy w sieci lokalnej.
+Pojawi się **kreator konfiguracji BPP**. Najpierw załóż konto administratora.
+Potem kreator zapyta, czy **utworzyć dane demonstracyjne** — do wyboru jest
+motyw (np. polska uczelnia, świat Stanisława Lema, świat Wiedźmina), a postęp
+generowania widać na ekranie; z danymi demo uczelnia już jest i kreator kończy
+się po generowaniu. Bez nich kreator poprosi o dane Twojej uczelni. Zrób to
+od razu — dopóki konta administratora nie ma, kreator może otworzyć każdy
+w sieci lokalnej.
 
 Z innych komputerów w sieci BPP jest dostępne pod `https://<adres-IP-tego-komputera>:8443/`.
 

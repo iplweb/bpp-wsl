@@ -15,6 +15,8 @@ internal sealed class DonePage : Page
         };
         address.LinkClicked += (_, _) => address.BeginInvoke(openBpp);
         AddRow(address);
+        AddRow(Body("Przy pierwszym otwarciu BPP poprowadzi Cię kreator: konto administratora, dane uczelni " +
+                    "i — jeśli chcesz — przykładowe dane do wypróbowania."));
         if (!certificateTrusted)
             AddRow(Body("Przy pierwszym otwarciu przeglądarka ostrzeże o certyfikacie. Kliknij „Zaawansowane”, " +
                         "a potem „Przejdź do localhost” — albo dodaj certyfikat BPP z menu ikonki BPP."));
