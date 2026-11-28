@@ -250,7 +250,7 @@ public class InstallStagesTests
     {
         Assert.Equal(3, InstallStages.OfInitEvent("config"));
         Assert.Equal(3, InstallStages.OfInitEvent("pull"));
-        foreach (var step in new[] { "start", "migrate", "demo", "services", "ready" })
+        foreach (var step in new[] { "start", "migrate", "services", "ready" })
             Assert.Equal(InstallStages.FirstStart, InstallStages.OfInitEvent(step));
     }
 }
@@ -321,18 +321,16 @@ public class AppArgsTests
         var a = new AppArgs(AppMode.Setup, InstallAnyway: true, Rootfs: @"C:\x y\r.tar.gz");
         Assert.Equal("--setup --resume --install-anyway --rootfs \"C:\\x y\\r.tar.gz\"", a.ResumeCommandArgs());
         Assert.Equal("--setup --resume", new AppArgs(AppMode.Setup).ResumeCommandArgs());
-        Assert.Equal("--setup --resume --demo lem", new AppArgs(AppMode.Setup, Demo: "lem").ResumeCommandArgs());
-        Assert.Equal("lem", AppArgs.Parse(new[] { "--setup", "--resume", "--demo", "lem" })!.Demo);
-        Assert.Null(AppArgs.Parse(new[] { "--setup", "--demo", "disney" })); // not offered
-        Assert.Null(AppArgs.Parse(new[] { "--setup", "--demo" }));
+        // demo data is chosen in BPP's own setup wizard now, not in the installer
+        Assert.Null(AppArgs.Parse(new[] { "--setup", "--resume", "--demo", "lem" }));
     }
 
     [Fact]
     public void Autostart_choice_survives_the_restart()
     {
         Assert.False(AppArgs.Parse(new[] { "--setup" })!.Autostart);
-        Assert.Equal("--setup --resume --demo lem --autostart",
-            new AppArgs(AppMode.Setup, Demo: "lem", Autostart: true).ResumeCommandArgs());
+        Assert.Equal("--setup --resume --autostart",
+            new AppArgs(AppMode.Setup, Autostart: true).ResumeCommandArgs());
         Assert.True(AppArgs.Parse(new[] { "--setup", "--resume", "--autostart" })!.Autostart);
         Assert.Null(AppArgs.Parse(new[] { "--setup", "--autostart", "--autostart" }));
         Assert.Null(AppArgs.Parse(new[] { "--autostart" })); // a setup option only

@@ -42,7 +42,6 @@ public static class InstallProgress
         "pull" => PullStart + (PullEnd - PullStart) * Math.Clamp(ev.Progress ?? 0, 0, 1),
         "start" => PullEnd,
         "migrate" => 0.88,
-        "demo" => 0.90,
         "services" => 0.92,
         "ready" => 0.95,
         _ => InitStart,
@@ -80,8 +79,8 @@ public static class InstallStages
 
     /// <summary>
     /// Stage of a <c>bpp-ctl init</c> event: everything after the image pull is the first start (the database is
-    /// created from scratch, migrations, optional demo data, the remaining services).
+    /// created from scratch, migrations, the remaining services).
     /// </summary>
     public static int OfInitEvent(string step)
-        => step is "start" or "migrate" or "demo" or "services" or "ready" ? FirstStart : 3;
+        => step is "start" or "migrate" or "services" or "ready" ? FirstStart : 3;
 }

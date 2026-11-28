@@ -152,14 +152,13 @@ Windows: ______ (11 / 10 22H2), konto: ______ (admin / zwykłe).
   bez okna-właściciela.
   Wynik:
 
-- [ ] **31.** Dane przykładowe: strona powitalna ma pole „Wypełnij BPP przykładowymi danymi”
-  — domyślnie zaznaczone — i listę trzech motywów, z wybranym losowo „Światem Stanisława
-  Lema” albo „Światem Wiedźmina” (przy kolejnych uruchomieniach instalatora trafiają się oba;
-  lista nieaktywna po odznaczeniu pola; licencja nadal czytelna).
-  Po instalacji z motywem BPP ma uczelnię, autorów i publikacje z opisami bibliograficznymi,
-  a kreator pyta tylko o konto administratora. Bez zaznaczenia baza jest pusta. Wybór
-  przetrwa restart po włączeniu WSL (RunOnce z `--demo <motyw>`). „Spróbuj ponownie” nie
-  generuje danych drugi raz.
+- [ ] **31.** Dane przykładowe: strona powitalna **nie** ma już pola danych przykładowych
+  ani listy motywów (zamiast nich jest zdanie o kreatorze BPP; licencja nadal czytelna),
+  strona „Gotowe” wspomina kreator. Po **Otwórz BPP** kreator po założeniu konta
+  administratora pyta o dane demo z wyborem motywu i pokazuje postęp generowania; po nim
+  BPP ma uczelnię, autorów i publikacje z opisami bibliograficznymi. Odpowiedź „Nie”
+  prowadzi do danych uczelni. Instalacja z restartem po włączeniu WSL działa bez
+  `--demo` w RunOnce.
   Wynik:
 
 ## Do weryfikacji na prawdziwym Windowsie (spec §7)

@@ -26,6 +26,13 @@ if [[ ! "$numeric_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   echo "Wersja musi miec postac N.N.N z opcjonalnym sufiksem (np. 0.1.0 lub 0.1.0-rc1): $version" >&2
   exit 2
 fi
+# Dane demo wybiera sie w kreatorze BPP (/setup), ktory ma je od 202611.1410 - instalator ich juz nie oferuje,
+# wiec starsze obrazy daja BPP bez mozliwosci wygenerowania danych demo.
+if [[ "$tag" =~ ^([0-9]{6})\.([0-9]+) ]] &&
+  ((10#${BASH_REMATCH[1]} < 202611 || (10#${BASH_REMATCH[1]} == 202611 && 10#${BASH_REMATCH[2]} < 1410))); then
+  echo "Obrazy $tag nie maja danych demo w kreatorze BPP; potrzebny tag 202611.1410 lub nowszy." >&2
+  exit 2
+fi
 IFS=. read -r -a _parts <<<"$numeric_version"
 for _p in "${_parts[@]}"; do
   if ((10#$_p > 65535)); then

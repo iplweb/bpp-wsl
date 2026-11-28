@@ -13,7 +13,7 @@ public static class Preflight
 
     /// <summary>
     /// Recommended free space. A fresh installation takes about 4 GB (the distro, the Docker images unpacked,
-    /// the database with demo data); the rest is room for the downloads and for the data to grow.
+    /// the database); the rest is room for the downloads and for the data to grow.
     /// </summary>
     public const long MinDisk = 8L << 30;
 
