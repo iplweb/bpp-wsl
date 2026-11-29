@@ -36,6 +36,12 @@ internal static class Program
             return 0;
         }
 
+        // Asked through the registry only: wsl.exe without the WSL package makes Windows open a console that offers
+        // to install it.
+        if (!TrayGate.MayStart(WslClient.RegisteredDistroDir(), AppPaths.DistroDir,
+                new Registration().IsSetupIncomplete()))
+            return ReportNotInstalled();
+
         bool removeProgramDir;
         using (var context = new TrayContext())
         {
@@ -45,6 +51,16 @@ internal static class Program
         GC.KeepAlive(mutex);
         if (removeProgramDir) Uninstaller.ScheduleProgramDirRemoval(); // last action before exit
         return 0;
+    }
+
+    /// <summary>Started (by hand or by an autostart entry) before the installation was finished.</summary>
+    private static int ReportNotInstalled()
+    {
+        if (SetupEntry.IsRunning()) return 3; // the user is just installing: Setup starts the tray at the end
+        MessageBox.Show("Instalacja BPP nie została dokończona, więc BPP nie może się uruchomić.\n\n" +
+                        "Uruchom ponownie instalator BPP (BPP-Setup.exe), aby ją dokończyć.",
+            "BPP", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        return 3;
     }
 
     public static void OpenBrowser()

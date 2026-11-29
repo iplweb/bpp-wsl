@@ -396,6 +396,14 @@ uruchamiania jej), co mówi `bpp-ctl status` o Dockerze i usługach, i czy
 - [ ] **A3.** Wybór autostartu przetrwa restart w trakcie instalacji (włączanie
   WSL): po wznowieniu i zakończeniu wpis `Run` jest taki, jak zaznaczono.
   Wynik:
+- [ ] **A3a.** Czysty Windows bez WSL, autostart zaznaczony: po restarcie w trakcie
+  instalacji okno instalatora pojawia się samo, na wierzchu, bez czarnego okna WSL
+  i bez ikonki BPP w zasobniku. Przed końcem instalacji w `HKCU\…\Run` nie ma wpisu `BPP`.
+  Po „OK” kolejne okna (konsola, UAC) nie chowają się pod instalatorem.
+  Wynik:
+- [ ] **A3b.** `BPP.exe` uruchomiony ręcznie przed końcem instalacji: przy otwartym
+  instalatorze nic się nie dzieje, bez niego — komunikat o niedokończonej instalacji.
+  Wynik:
 - [ ] **A4.** Odinstalowanie usuwa wpis `Run`.
   Wynik:
 - [ ] **A5.** Druga instalacja tej samej wersji na istniejącą („Zainstaluj
