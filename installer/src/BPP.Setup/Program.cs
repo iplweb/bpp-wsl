@@ -10,6 +10,14 @@ public static class SetupEntry
 {
     private const string MutexName = @"Local\BPP.Setup";
 
+    /// <summary>Whether Setup is running in this Windows session.</summary>
+    public static bool IsRunning()
+    {
+        if (!Mutex.TryOpenExisting(MutexName, out var mutex)) return false;
+        mutex.Dispose();
+        return true;
+    }
+
     public static int Run(AppArgs args)
     {
         using var mutex = new Mutex(initiallyOwned: true, MutexName, out var createdNew);

@@ -131,12 +131,32 @@ internal sealed class SetupForm : Form
 
         _flow = new InstallerFlow(this, exe, _args);
         // after the restart nothing starts by itself: the user first reads what is about to happen
-        if (_args.Resume) ShowPage(new ResumePage(Install, Close));
+        if (_args.Resume)
+        {
+            ShowPage(new ResumePage(Install, Close));
+            BringToFrontAfterSignIn();
+        }
         else ShowPage(new WelcomePage(InstallWith, LoadText(typeof(SetupForm).Assembly, "LICENSE-BPP.txt"),
             InstallerFlow.Version, InstallerFlow.ImageTag));
     }
 
-    private void Install() => RunFlow(f => f.RunAsync());
+    /// <summary>
+    /// Windows does not let a program it starts at sign-in take the foreground, so the window would wait behind
+    /// others. Topmost needs no foreground right; it ends when the user clicks "OK" (see <see cref="Install"/>),
+    /// so the console and administrator windows of the next steps are not covered.
+    /// </summary>
+    private void BringToFrontAfterSignIn()
+    {
+        WindowState = FormWindowState.Normal;
+        TopMost = true;
+        Activate();
+    }
+
+    private void Install()
+    {
+        TopMost = false;
+        RunFlow(f => f.RunAsync());
+    }
 
     /// <summary>"Zainstaluj" on the welcome page.</summary>
     private void InstallWith(bool autostart)

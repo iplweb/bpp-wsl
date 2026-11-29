@@ -13,6 +13,7 @@ public sealed class Registration
     private const string RunOnceName = "BPP-Setup";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunName = "BPP";
+    private const string IncompleteName = "SetupIncomplete";
 
     private static string ShortcutPath
         => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "BPP.lnk");
@@ -28,6 +29,24 @@ public sealed class Registration
         key.SetValue("InstallLocation", Path.GetDirectoryName(trayExe) ?? "");
         key.SetValue("NoModify", 1, RegistryValueKind.DWord);
         key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
+    }
+
+    /// <summary>
+    /// Set from the moment Setup starts replacing the distro until the installation is finished; the tray does not
+    /// start meanwhile. Kept in the uninstall key, so uninstalling removes it. Absent (also in installations older
+    /// than this flag) means complete.
+    /// </summary>
+    public void SetSetupIncomplete(bool incomplete)
+    {
+        using var key = Registry.CurrentUser.CreateSubKey(UninstallKey, writable: true);
+        if (incomplete) key.SetValue(IncompleteName, 1, RegistryValueKind.DWord);
+        else key.DeleteValue(IncompleteName, throwOnMissingValue: false);
+    }
+
+    public bool IsSetupIncomplete()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(UninstallKey);
+        return key?.GetValue(IncompleteName) is int and not 0;
     }
 
     public void UnregisterUninstall() => Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, throwOnMissingSubKey: false);

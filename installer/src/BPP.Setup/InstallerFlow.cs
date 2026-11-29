@@ -213,6 +213,9 @@ internal sealed class InstallerFlow
                 return s with { WslPackageInstallAttempted = true };
 
             case Step.ScheduleResume:
+                // after the restart only Setup may start: the tray has nothing to run yet, and its wsl.exe calls make
+                // Windows open a "wsl --update" console over Setup (an entry may be left by an older Setup)
+                _registration.SetAutostart(AppPaths.TrayExe, enabled: false);
                 // BPP.exe in the program folder: the copy the mini installer downloaded may be gone after the restart
                 _registration.SetRunOnce(
                     $"\"{AppPaths.TrayExe}\" {(_args with { InstallAnyway = s.InstallAnyway, Autostart = Autostart }).ResumeCommandArgs()}");
@@ -233,10 +236,12 @@ internal sealed class InstallerFlow
 
             case Step.Unregister:
                 _ui.SetStatus("Usuwanie poprzedniej instalacji BPP…", null);
+                _registration.SetSetupIncomplete(true);
                 if (await _wsl.DistroExistsAsync()) await _wsl.UnregisterAsync();
                 return s;
 
             case Step.ImportDistro:
+                _registration.SetSetupIncomplete(true);
                 return s with { ImportOk = await ImportAsync() };
 
             case Step.RunInit:
@@ -289,13 +294,15 @@ internal sealed class InstallerFlow
 
             case Step.RegisterUninstall:
                 _registration.RegisterUninstall(AppPaths.TrayExe, Version);
-                // also clears an entry left by a previous installation when the box is not ticked this time
-                _registration.SetAutostart(AppPaths.TrayExe, Autostart);
                 return s;
 
             case Step.CreateShortcut:
                 _ui.SetStatus("Tworzenie skrótu w Menu Start…", null);
                 _registration.CreateStartMenuShortcut(AppPaths.TrayExe); // COM: stays on the STA UI thread
+                // Last of all, when there is something to start. Also clears an entry left by a previous
+                // installation when the box is not ticked this time.
+                _registration.SetAutostart(AppPaths.TrayExe, Autostart);
+                _registration.SetSetupIncomplete(false);
                 return s;
 
             default:
