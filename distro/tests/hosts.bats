@@ -24,3 +24,18 @@
   run bash -c 'source lib/hosts.sh; hosts_validate "999.1.1.1"'; [ "$status" -ne 0 ]
   run bash -c 'source lib/hosts.sh; hosts_render_env "localhost,"'; [ "$status" -ne 0 ]
 }
+@test "computer name: valid one is appended, invalid or missing one is ignored" {
+  run bash -c 'source lib/hosts.sh; hosts_with_computer_name localhost,10.0.0.7 WinBPP'; [ "$output" = localhost,10.0.0.7,winbpp.local ]
+  run bash -c 'source lib/hosts.sh; hosts_with_computer_name localhost ""'; [ "$output" = localhost ]
+  run bash -c 'source lib/hosts.sh; hosts_with_computer_name localhost "zażółć"'; [ "$output" = localhost ]
+  run bash -c 'source lib/hosts.sh; hosts_with_computer_name localhost "a_b"'; [ "$output" = localhost ]
+  run bash -c 'source lib/hosts.sh; hosts_with_computer_name localhost "x,evil"'; [ "$output" = localhost ]
+  run bash -c 'source lib/hosts.sh; hosts_with_computer_name localhost,a.local a'; [ "$output" = localhost,a.local ]
+}
+@test "validate accepts a single-label .local name only" {
+  run bash -c 'source lib/hosts.sh; hosts_validate localhost,win-bpp.local'; [ "$status" -eq 0 ]
+  run bash -c 'source lib/hosts.sh; hosts_validate localhost,a.b.local'; [ "$status" -ne 0 ]
+  run bash -c 'source lib/hosts.sh; hosts_validate localhost,-a.local'; [ "$status" -ne 0 ]
+  run bash -c 'source lib/hosts.sh; hosts_render_env localhost,a.local'
+  [[ "$output" == *"DJANGO_BPP_HOSTNAMES=localhost,a.local"* && "$output" == *"https://a.local:8443"* ]]
+}

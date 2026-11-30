@@ -25,7 +25,7 @@ public static class TrustedRoot
         {
             throw new InvalidOperationException("bpp-ctl ca-cert nie zwrócił certyfikatu: " + ex.Message, ex);
         }
-        if (LocalCa.Problem(ca) is { } problem)
+        if (LocalCa.Problem(ca, LocalHosts.MdnsName) is { } problem)
         {
             ca.Dispose();
             throw new InvalidOperationException("Certyfikat CA z dystrybucji BPP został odrzucony: " + problem + ".");
@@ -45,7 +45,7 @@ public static class TrustedRoot
     /// </summary>
     public static TrustOutcome Trust(X509Certificate2 ca)
     {
-        if (LocalCa.Problem(ca) is { } problem) throw new ArgumentException(problem, nameof(ca));
+        if (LocalCa.Problem(ca, LocalHosts.MdnsName) is { } problem) throw new ArgumentException(problem, nameof(ca));
 
         using var store = Open(OpenFlags.ReadWrite);
         var outcome = TrustOutcome.AlreadyTrusted;

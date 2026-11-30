@@ -328,7 +328,7 @@ internal sealed class InstallerFlow
                     "komputerze. Żeby przeglądarka (Edge, Chrome) nie ostrzegała przed tą stroną, instalator doda " +
                     "certyfikat „" + LocalCa.CommonName + "” do zaufanych certyfikatów Twojego konta Windows.\n\n" +
                     "Po kliknięciu OK Windows pokaże „Ostrzeżenie o zabezpieczeniach” z pytaniem, czy " +
-                    "zainstalować ten certyfikat. Certyfikat działa wyłącznie dla adresu localhost i adresów IP " +
+                    "zainstalować ten certyfikat. Certyfikat działa wyłącznie dla localhost, nazwy tego komputera i adresów IP " +
                     "— nie da się nim podszyć pod żadną stronę w internecie.\n\n" +
                     "• „Tak” — BPP otworzy się bez ostrzeżeń.\n" +
                     "• „Nie” — przeglądarka będzie ostrzegać o certyfikacie. Instalacja i tak zakończy się " +

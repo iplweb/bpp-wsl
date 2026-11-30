@@ -30,9 +30,10 @@ public static class LocalCa
 
     /// <summary>
     /// Why <paramref name="cert"/> must not be trusted, or null when it is the constrained BPP CA: self-signed with
-    /// the expected name, a CA, and with critical name constraints that permit no DNS name other than localhost.
+    /// the expected name, a CA, and with critical name constraints that permit no DNS name other than localhost and
+    /// this computer's <paramref name="mdnsName"/> (<see cref="ComputerName.Mdns"/>; null = none).
     /// </summary>
-    public static string? Problem(X509Certificate2 cert)
+    public static string? Problem(X509Certificate2 cert, string? mdnsName)
     {
         if (!IsNamedLikeBppCa(cert)) return $"to nie jest certyfikat „{CommonName}”";
         if (cert.Extensions.OfType<X509BasicConstraintsExtension>().FirstOrDefault() is not { CertificateAuthority: true })
@@ -55,7 +56,7 @@ public static class LocalCa
                 if (tag == DnsName)
                 {
                     var name = subtree.ReadCharacterString(UniversalTagNumber.IA5String, DnsName);
-                    if (name != "localhost") return $"certyfikat dopuszcza nazwę „{name}”";
+                    if (name != "localhost" && name != mdnsName) return $"certyfikat dopuszcza nazwę „{name}”";
                     dnsNames++;
                 }
                 else if (tag != IpAddress)

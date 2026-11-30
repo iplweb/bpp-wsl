@@ -546,3 +546,11 @@ _layers_fixture() {
   printf '%s\n' "${lines[@]}" | jq -se 'any(.[]; .message == "Pobieranie obrazu postgres:18.4 (2 z 3), 0 MB z 100 MB")'
   printf '%s\n' "${lines[@]}" | jq -se 'any(.[]; .message == "Pobieranie obrazu redis:8.6.2 (3 z 3)")'
 }
+
+@test "start adds the computer name from BPP_COMPUTER_NAME to the hosts and the certificate" {
+  "$CTL" init --hosts localhost >/dev/null 2>&1
+  BPP_COMPUTER_NAME=WinBPP run bash -c '"$CTL" start --hosts localhost,10.1.1.1 2>/dev/null'
+  [ "$status" -eq 0 ]
+  [ "$(cat "$WORK/state/hosts")" = localhost,10.1.1.1,winbpp.local ]
+  openssl x509 -in "$WORK/state/ssl/cert.pem" -noout -ext subjectAltName | grep -q DNS:winbpp.local
+}

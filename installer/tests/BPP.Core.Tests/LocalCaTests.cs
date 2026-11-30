@@ -60,7 +60,7 @@ public class LocalCaTests
     public void Ca_generated_by_the_distro_is_accepted()
     {
         using var ca = LocalCa.Parse(DistroCa);
-        Assert.Null(LocalCa.Problem(ca));
+        Assert.Null(LocalCa.Problem(ca, "winbpp.local"));
         Assert.True(LocalCa.IsNamedLikeBppCa(ca));
     }
 
@@ -69,7 +69,7 @@ public class LocalCaTests
     {
         using var ca = LocalCa.Parse(Unconstrained);
         Assert.True(LocalCa.IsNamedLikeBppCa(ca));
-        Assert.Contains("ograniczenia nazw", LocalCa.Problem(ca));
+        Assert.Contains("ograniczenia nazw", LocalCa.Problem(ca, "winbpp.local"));
     }
 
     [Fact]
@@ -79,6 +79,9 @@ public class LocalCaTests
     [Theory]
     [InlineData(new[] { "localhost" }, true, true, null)]
     [InlineData(new[] { "localhost", "example.com" }, true, true, "example.com")]
+    [InlineData(new[] { "localhost", "winbpp.local" }, true, true, null)]
+    [InlineData(new[] { "localhost", "local" }, true, true, "„local”")]
+    [InlineData(new[] { "localhost", "other.local" }, true, true, "other.local")]
     [InlineData(new[] { "com" }, true, true, "„com”")]
     [InlineData(new string[0], true, true, "nie obejmuje nazw DNS")] // IP only: DNS names would be unconstrained
     [InlineData(new[] { "localhost" }, false, true, "krytycznego")]
@@ -86,8 +89,8 @@ public class LocalCaTests
     public void Only_a_critical_localhost_constraint_on_a_ca_passes(string[] dns, bool critical, bool isCa, string? problem)
     {
         using var ca = Make(LocalCa.CommonName, isCa, NameConstraints(dns, critical));
-        if (problem == null) Assert.Null(LocalCa.Problem(ca));
-        else Assert.Contains(problem, LocalCa.Problem(ca));
+        if (problem == null) Assert.Null(LocalCa.Problem(ca, "winbpp.local"));
+        else Assert.Contains(problem, LocalCa.Problem(ca, "winbpp.local"));
     }
 
     [Fact]
@@ -95,7 +98,7 @@ public class LocalCaTests
     {
         using var ca = Make("Some Other CA", isCa: true, NameConstraints(new[] { "localhost" }, critical: true));
         Assert.False(LocalCa.IsNamedLikeBppCa(ca));
-        Assert.NotNull(LocalCa.Problem(ca));
+        Assert.NotNull(LocalCa.Problem(ca, "winbpp.local"));
     }
 
     [Fact]
@@ -107,10 +110,10 @@ public class LocalCaTests
         using (excludedOnly.PushSequence())
             excludedOnly.WriteCharacterString(UniversalTagNumber.IA5String, "example.com", new Asn1Tag(TagClass.ContextSpecific, 2));
         using var a = Make(LocalCa.CommonName, isCa: true, new X509Extension("2.5.29.30", excludedOnly.Encode(), critical: true));
-        Assert.NotNull(LocalCa.Problem(a));
+        Assert.NotNull(LocalCa.Problem(a, "winbpp.local"));
 
         using var b = Make(LocalCa.CommonName, isCa: true, new X509Extension("2.5.29.30", new byte[] { 0x04, 0x01, 0x00 }, critical: true));
-        Assert.NotNull(LocalCa.Problem(b));
+        Assert.NotNull(LocalCa.Problem(b, "winbpp.local"));
     }
 
     private static X509Extension NameConstraints(string[] dns, bool critical)
