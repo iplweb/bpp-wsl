@@ -9,6 +9,9 @@ namespace BPP.Windows;
 [SupportedOSPlatform("windows")]
 public static class LocalHosts
 {
+    /// <summary>This computer's name in the local network (<c>winbpp.local</c>), null when it cannot be one.</summary>
+    public static string? MdnsName => ComputerName.Mdns(System.Net.Dns.GetHostName());
+
     public static IReadOnlyList<string> Current()
     {
         var interfaces = new List<NetInterface>();

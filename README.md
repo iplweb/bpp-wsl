@@ -123,7 +123,9 @@ się po generowaniu. Bez nich kreator poprosi o dane Twojej uczelni. Zrób to
 od razu — dopóki konta administratora nie ma, kreator może otworzyć każdy
 w sieci lokalnej.
 
-Z innych komputerów w sieci BPP jest dostępne pod `https://<adres-IP-tego-komputera>:8443/`.
+Z innych komputerów w sieci BPP jest dostępne pod `https://<nazwa-tego-komputera>.local:8443/`
+(np. `https://winbpp.local:8443/`) albo `https://<adres-IP-tego-komputera>:8443/`. Nazwa działa, gdy
+składa się z liter bez polskich znaków, cyfr i myślników; w przeciwnym razie zostaje adres IP.
 
 ## Codzienne używanie
 
@@ -351,8 +353,10 @@ SHA-256 niż te wkompilowane w rozdane już `BPP-Setup-<wersja>.exe`. Poprawka
   oknem. Odinstalowanie usuwa certyfikat (Windows znów pyta o zgodę).
 - Klucz prywatny CA leży w dystrybucji (`/opt/bpp/state/ca/ca.key`, tryb
   0600, poza katalogiem montowanym do nginx). CA ma krytyczne ograniczenie
-  nazw: z nazw DNS tylko `localhost` (adresy IPv4 dowolne), więc nie da się
-  nim wystawić zaufanego certyfikatu dla prawdziwej domeny. Aplikacja Windows
+  nazw: z nazw DNS tylko `localhost` i nazwa tego komputera w `.local`
+  (adresy IPv4 dowolne), więc nie da się nim wystawić zaufanego certyfikatu
+  dla prawdziwej domeny. Po zmianie nazwy komputera CA powstaje od nowa
+  i trzeba je dodać ponownie (menu ikonki). Aplikacja Windows
   sprawdza to ograniczenie przed dodaniem certyfikatu.
 - Inne komputery w LAN nadal zobaczą ostrzeżenie o certyfikacie — ufa mu
   tylko konto, na którym zainstalowano BPP. Certyfikat CA można pobrać

@@ -7,8 +7,10 @@
 #
 # Klucz CA pozwala wystawic certyfikat zaufany na tym koncie Windows, dlatego:
 #  - ca.key ma tryb 0600 i lezy poza katalogiem montowanym do kontenera nginx,
-#  - CA ma krytyczne nameConstraints: z nazw DNS tylko localhost (adresy IPv4 dowolne - lista hostow
-#    to adresy LAN, ktore sie zmieniaja), wiec nie da sie nim podpisac certyfikatu dla prawdziwej domeny.
+#  - CA ma krytyczne nameConstraints: z nazw DNS tylko localhost i nazwa tego komputera (<nazwa>.local;
+#    nie cale .local, bo tak nazywaja sie tez domeny firmowe). Adresy IPv4 dowolne - lista hostow to adresy
+#    LAN, ktore sie zmieniaja. Nie da sie wiec nim podpisac certyfikatu dla prawdziwej domeny. Gdy nazwy
+#    komputera nie ma w CA (zmiana nazwy), CA powstaje od nowa i trzeba mu zaufac jeszcze raz.
 #
 # Wymogi Apple (macOS/iOS) wobec certyfikatow serwera TLS: waznosc <= 825 dni i EKU serverAuth;
 # bez tego Safari i inne przegladarki na urzadzeniach Apple w LAN moga odrzucic certyfikat bez
@@ -38,18 +40,24 @@ _CERT_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source-path=SCRIPTDIR source=hosts.sh
 source "$_CERT_LIB_DIR/hosts.sh"
 
-# cert_ca_ensure <ca_dir> -> <ca_dir>/ca.pem (0644) i <ca_dir>/ca.key (0600).
-# Nic nie robi, gdy para istnieje, pasuje do siebie i CA nie wygasa w ciagu BPP_CERT_RENEW_BEFORE_DAYS dni.
+# cert_ca_permits <ca_dir> <nazwa> -> 0 gdy nameConstraints CA dopuszczaja te nazwe DNS.
+cert_ca_permits() {
+  openssl x509 -in "$1/ca.pem" -noout -ext nameConstraints 2>/dev/null | sed 's/^[[:space:]]*//' | grep -qxF "DNS:$2"
+}
+
+# cert_ca_ensure <ca_dir> [nazwa.local] -> <ca_dir>/ca.pem (0644) i <ca_dir>/ca.key (0600).
+# Nic nie robi, gdy para istnieje, pasuje do siebie, CA nie wygasa w ciagu BPP_CERT_RENEW_BEFORE_DAYS dni
+# i dopuszcza podana nazwe.
 cert_ca_ensure() {
-  local dir="$1" tmp rc
-  if [ -f "$dir/ca.key" ] &&
+  local dir="$1" name="${2:-}" tmp rc
+  if [ -f "$dir/ca.key" ] && { [ -z "$name" ] || cert_ca_permits "$dir" "$name"; } &&
     openssl x509 -in "$dir/ca.pem" -noout -checkend "$((BPP_CERT_RENEW_BEFORE_DAYS * 86400))" >/dev/null 2>&1 &&
     [ "$(openssl x509 -in "$dir/ca.pem" -noout -pubkey 2>/dev/null)" = "$(openssl pkey -in "$dir/ca.key" -pubout 2>/dev/null)" ]; then
     return 0
   fi
   mkdir -p "$dir" || return 1
   tmp="$(mktemp -d)" || return 1
-  cat >"$tmp/ca.cnf" <<'EOF'
+  cat >"$tmp/ca.cnf" <<EOF
 [req]
 distinguished_name = dn
 x509_extensions = ext
@@ -60,7 +68,7 @@ basicConstraints = critical, CA:TRUE, pathlen:0
 keyUsage = critical, keyCertSign, cRLSign
 extendedKeyUsage = serverAuth
 subjectKeyIdentifier = hash
-nameConstraints = critical, permitted;DNS:localhost, permitted;IP:0.0.0.0/0.0.0.0
+nameConstraints = critical, permitted;DNS:localhost${name:+, permitted;DNS:$name}, permitted;IP:0.0.0.0/0.0.0.0
 EOF
   if ! (umask 077 && openssl req -x509 -newkey rsa:2048 -nodes -days "$BPP_CA_DAYS" -config "$tmp/ca.cnf" \
     -subj "$BPP_CA_SUBJECT" -keyout "$tmp/ca.key" -out "$tmp/ca.pem" 2>/dev/null); then
@@ -82,12 +90,13 @@ cert_generate() {
   local -a items
   hosts_validate "$csv" || return 1
   [ -n "$ca_dir" ] || return 1
-  cert_ca_ensure "$ca_dir" || return 1
+  cert_ca_ensure "$ca_dir" "$(hosts_mdns_name "$csv")" || return 1
   mkdir -p "$dir" || return 1
   IFS=, read -ra items <<<"$csv"
   for h in "${items[@]}"; do
     case "$h" in
       localhost | 127.0.0.1) ;; # juz w SAN
+      *.local) san+=",DNS:$h" ;;
       *) san+=",IP:$h" ;;
     esac
   done

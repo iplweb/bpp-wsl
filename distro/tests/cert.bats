@@ -68,3 +68,20 @@
     cert_signed_by_ca $d $d/ca'
   [ "$status" -ne 0 ]
 }
+@test "computer name: in SAN, permitted by the CA, other .local names are not" {
+  run bash -c 'source lib/cert.sh; d=$(mktemp -d); cert_generate localhost,10.0.0.7,winbpp.local $d $d/ca || exit 9
+    openssl x509 -in $d/cert.pem -noout -ext subjectAltName | grep -q DNS:winbpp.local || exit 8
+    openssl verify -CAfile $d/ca/ca.pem $d/cert.pem || exit 7
+    openssl req -x509 -CA $d/ca/ca.pem -CAkey $d/ca/ca.key -newkey rsa:2048 -nodes -days 30 -subj /CN=x \
+      -addext subjectAltName=DNS:intranet.firma.local -keyout $d/k.pem -out $d/evil.pem 2>/dev/null || exit 6
+    ! openssl verify -CAfile $d/ca/ca.pem $d/evil.pem 2>/dev/null || exit 5'
+  [ "$status" -eq 0 ]
+}
+@test "CA without the computer name (or with another one) is replaced; IP changes keep it" {
+  run bash -c 'source lib/cert.sh; d=$(mktemp -d); cert_generate localhost $d $d/ca; a=$(md5sum <$d/ca/ca.pem)
+    cert_generate localhost,a.local $d $d/ca; b=$(md5sum <$d/ca/ca.pem); [ "$a" != "$b" ] || exit 2
+    cert_generate localhost,10.1.1.1,a.local $d $d/ca; [ "$b" = "$(md5sum <$d/ca/ca.pem)" ] || exit 3
+    cert_generate localhost,b.local $d $d/ca; [ "$b" != "$(md5sum <$d/ca/ca.pem)" ] || exit 4
+    cert_signed_by_ca $d $d/ca'
+  [ "$status" -eq 0 ]
+}

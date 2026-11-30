@@ -249,6 +249,11 @@ public sealed class WslClient
         var psi = ProcessRunner.CreateStartInfo(WslExe, CtlArgv(args), utf8Env: true);
         psi.StandardOutputEncoding = Encoding.UTF8;
         psi.StandardErrorEncoding = Encoding.UTF8;
+        if (ComputerName.Normalize(System.Net.Dns.GetHostName()) is { } name)
+        {
+            psi.Environment[ComputerName.EnvVar] = name;
+            psi.Environment["WSLENV"] = ComputerName.AddToWslEnv(Environment.GetEnvironmentVariable("WSLENV"));
+        }
         return ProcessRunner.Start(psi);
     }
 

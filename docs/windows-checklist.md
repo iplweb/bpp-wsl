@@ -412,6 +412,20 @@ uruchamiania jej), co mówi `bpp-ctl status` o Dockerze i usługach, i czy
   nie ma pobierania 170 MB.
   Wynik:
 
+## Nazwa komputera w sieci lokalnej
+
+- [ ] **N1.** Na tym komputerze `https://<nazwa>.local:8443` otwiera BPP bez ostrzeżenia
+  o certyfikacie; logowanie działa.
+  Wynik:
+- [ ] **N2.** Z innego komputera w sieci ten sam adres otwiera BPP (ostrzeżenie o certyfikacie
+  jest oczekiwane).
+  Wynik:
+- [ ] **N3.** Zmiana nazwy komputera i restart: nowa nazwa działa po ponownym dodaniu certyfikatu
+  z menu ikonki.
+  Wynik:
+- [ ] **N4.** Nowy program ze starą dystrybucją (odmowa usunięcia danych): BPP startuje.
+  Wynik:
+
 ## Pierwsza strona instalatora i strona wymagań
 
 - [ ] **P1.** Okno instalatora otwiera się na środku ekranu (także w pionie),

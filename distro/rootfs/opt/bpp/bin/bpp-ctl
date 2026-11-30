@@ -120,13 +120,15 @@ wait_healthy() {
 
 # parse_hosts <args...> -> ustawia HOSTS. Z PARSE_HOSTS_DEFAULT_SAVED=1 (start) brak --hosts
 # oznacza liste z ostatniego uruchomienia (state/hosts) - do recznego `bpp-ctl start`.
+# Nazwe komputera aplikacja Windows podaje zmienna BPP_COMPUTER_NAME, nie w --hosts: starsza dystrybucja ja
+# ignoruje, a lista hostow z nazwa skonczylaby sie w niej bledem.
 parse_hosts() {
   HOSTS=""
   while [ "$#" -gt 0 ]; do
     case "$1" in
       --hosts)
         [ "$#" -ge 2 ] || fail "Brak wartości dla --hosts"
-        HOSTS="$2"
+        HOSTS="$(hosts_with_computer_name "$2" "${BPP_COMPUTER_NAME:-}")"
         shift 2
         ;;
       *) fail "Nieznany argument: $1" ;;

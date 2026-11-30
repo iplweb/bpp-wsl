@@ -21,6 +21,8 @@ internal sealed class DonePage : Page
             AddRow(Body("Przy pierwszym otwarciu przeglądarka ostrzeże o certyfikacie. Kliknij „Zaawansowane”, " +
                         "a potem „Przejdź do localhost” — albo dodaj certyfikat BPP z menu ikonki BPP."));
         if (!lanEnabled) AddRow(Body("BPP jest dostępne tylko na tym komputerze."));
+        else if (BPP.Windows.LocalHosts.MdnsName is { } name)
+            AddRow(Body($"Z innych komputerów w sieci lokalnej: https://{name}:8443/"));
         AddRow(Body("Ikonka BPP jest już w zasobniku systemowym (obok zegara) — z jej menu otworzysz, zatrzymasz " +
                     "i odinstalujesz BPP."));
 
