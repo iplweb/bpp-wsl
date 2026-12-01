@@ -117,7 +117,7 @@ certyfikat BPP**.
 
 Pojawi się **kreator konfiguracji BPP**. Najpierw załóż konto administratora.
 Potem kreator zapyta, czy **utworzyć dane demonstracyjne** — do wyboru jest
-motyw (np. polska uczelnia, świat Stanisława Lema, świat Wiedźmina), a postęp
+motyw (np. polska uczelnia, Trylogia, Podróże Guliwera), a postęp
 generowania widać na ekranie; z danymi demo uczelnia już jest i kreator kończy
 się po generowaniu. Bez nich kreator poprosi o dane Twojej uczelni. Zrób to
 od razu — dopóki konta administratora nie ma, kreator może otworzyć każdy
