@@ -14,6 +14,9 @@ public sealed class LogViewerForm : Form
         Text = title;
         if (icon != null) Icon = icon;
         StartPosition = FormStartPosition.CenterScreen;
+        // Suspended until everything is built: WinForms scales to the screen's DPI as soon as the mode is set, and
+        // whatever is sized after that would stay at 96 DPI.
+        SuspendLayout();
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
         Size = new Size(960, 640);
@@ -37,24 +40,25 @@ public sealed class LogViewerForm : Form
             AutoSize = true,
             Padding = new Padding(6),
         };
-        var close = new Button { Text = "Zamknij", AutoSize = true };
+        var close = new Button { Text = "Zamknij", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
         close.Click += (_, _) => Close();
-        var copy = new Button { Text = "Kopiuj do schowka", AutoSize = true };
+        var copy = new Button { Text = "Kopiuj do schowka", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
         copy.Click += (_, _) => CopyToClipboard(this, box.Text);
-        var save = new Button { Text = "Zapisz do pliku…", AutoSize = true };
+        var save = new Button { Text = "Zapisz do pliku…", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
         save.Click += (_, _) => LogFile.SaveAs(this, box.Text, saveBaseName);
         buttons.Controls.Add(close);
         buttons.Controls.Add(copy);
         buttons.Controls.Add(save);
         if (sendDiagnostics != null)
         {
-            var send = new Button { Text = "Wyślij diagnostykę do IPLweb…", AutoSize = true };
+            var send = new Button { Text = "Wyślij diagnostykę do IPLweb…", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
             send.Click += (_, _) => sendDiagnostics(this);
             buttons.Controls.Add(send);
         }
 
         Controls.Add(box);
         Controls.Add(buttons);
+        ResumeLayout(performLayout: true);
         Shown += (_, _) =>
         {
             box.SelectionStart = box.TextLength;

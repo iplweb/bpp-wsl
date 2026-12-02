@@ -24,6 +24,9 @@ internal sealed class LogsForm : Form
         Text = "BPP — logi";
         Icon = icon;
         StartPosition = FormStartPosition.CenterScreen;
+        // Suspended until everything is built: WinForms scales to the screen's DPI as soon as the mode is set, and
+        // whatever is sized after that would stay at 96 DPI.
+        SuspendLayout();
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
         Size = new Size(960, 640);
@@ -40,9 +43,9 @@ internal sealed class LogsForm : Form
             MaxLength = 0,
         };
 
-        _refresh = new Button { Text = "Odśwież", AutoSize = true };
+        _refresh = new Button { Text = "Odśwież", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
         _refresh.Click += async (_, _) => await RefreshLogsAsync();
-        var copy = new Button { Text = "Kopiuj do schowka", AutoSize = true };
+        var copy = new Button { Text = "Kopiuj do schowka", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
         copy.Click += (_, _) => CopyToClipboard();
 
         var buttons = new FlowLayoutPanel
@@ -52,9 +55,9 @@ internal sealed class LogsForm : Form
             AutoSize = true,
             Padding = new Padding(6),
         };
-        var send = new Button { Text = "Wyślij diagnostykę do IPLweb…", AutoSize = true };
+        var send = new Button { Text = "Wyślij diagnostykę do IPLweb…", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
         send.Click += (_, _) => sendDiagnostics(this);
-        var save = new Button { Text = "Zapisz do pliku…", AutoSize = true };
+        var save = new Button { Text = "Zapisz do pliku…", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
         save.Click += (_, _) => LogFile.SaveAs(this, _text.Text, "BPP-log");
         buttons.Controls.Add(copy);
         buttons.Controls.Add(save);
@@ -63,6 +66,7 @@ internal sealed class LogsForm : Form
 
         Controls.Add(_text);
         Controls.Add(buttons);
+        ResumeLayout(performLayout: true);
 
         Shown += async (_, _) => await RefreshLogsAsync();
         FormClosed += (_, _) => _closed.Cancel(); // kills an in-flight `bpp-ctl logs` client

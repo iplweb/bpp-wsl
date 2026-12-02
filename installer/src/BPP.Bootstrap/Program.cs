@@ -83,6 +83,9 @@ internal sealed class BootstrapForm : Form
         Text = Caption;
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); }
         catch (ArgumentException) { }
+        // Suspended until everything is built: WinForms scales to the screen's DPI as soon as the mode is set, and
+        // whatever is sized after that would stay at 96 DPI.
+        SuspendLayout();
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(440, 150);
@@ -123,6 +126,7 @@ internal sealed class BootstrapForm : Form
         _cancel.Click += (_, _) => Close();
         Controls.AddRange(new Control[] { title, _status, _bar, _cancel });
         CancelButton = _cancel;
+        ResumeLayout(true);
         Shown += async (_, _) => await RunAsync();
     }
 

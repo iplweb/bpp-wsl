@@ -7,8 +7,10 @@ namespace BPP.Setup.Pages;
 /// </summary>
 internal sealed class WelcomePage : Page
 {
-    /// <summary>Keeps the licence text readable with the rows below it.</summary>
     public override int ExtraHeight => 180;
+
+    /// <summary>Keeps the licence text readable with the rows around it.</summary>
+    protected override int FillMinimum => 150;
 
     private static readonly Color BlinkColour = Color.FromArgb(0xFF, 0xD5, 0x4F);
     private const int BlinkHalfPeriods = 6; // three flashes

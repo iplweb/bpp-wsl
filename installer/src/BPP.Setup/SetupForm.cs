@@ -38,7 +38,10 @@ internal sealed class SetupForm : Form
 
         Text = Caption;
         Icon = _icon;
-        // Layout is in 96-DPI units; WinForms scales the window and pages at 125–150 % DPI.
+        // Suspended until everything is built: WinForms scales to the screen's DPI as soon as the mode is set, and
+        // whatever is sized after that would stay at 96 DPI.
+        SuspendLayout();
+        // Layout is in 96-DPI units; the pages scale themselves (see Page.Complete).
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(608, 500); // 80 terminal columns + page padding
@@ -49,6 +52,7 @@ internal sealed class SetupForm : Form
         _content = new Panel { Dock = DockStyle.Fill };
         Controls.Add(_content);
         Controls.Add(BuildHeader());
+        ResumeLayout(performLayout: true);
 
         _progress = new ProgressPage(RequestCancel, SaveLog, heightChanged: FitProgressHeight);
         Shown += OnShown;
@@ -267,32 +271,49 @@ internal sealed class SetupForm : Form
     // ---- pages / window -------------------------------------------------------------------------------
 
     /// <summary>Replaces the current page; the progress page is kept (its log survives a retry).</summary>
-    private void ShowPage(Control page)
+    private void ShowPage(Page page)
     {
-        FitHeight(page, keepCentre: true);
+        page.Complete();
         var old = _content.Controls.Cast<Control>().ToList();
         _content.Controls.Clear();
         _content.Controls.Add(page);
+        FitHeight(page, keepCentre: true);
         foreach (var c in old)
             if (!ReferenceEquals(c, _progress) && !ReferenceEquals(c, page)) c.Dispose();
     }
 
     /// <summary>
-    /// Every page gets the base height plus what it asks for (the progress page: its terminal, once shown),
-    /// within the screen. With <paramref name="keepCentre"/> (a change of page) the window grows and shrinks
+    /// Every page gets the base height plus what it asks for (the progress page: its terminal, once shown), or more
+    /// when its text needs it, within the screen (a page that does not fit scrolls). With <paramref name="keepCentre"/> (a change of page) the window grows and shrinks
     /// around its middle: it opens centred on the screen at the base height, and a taller first page would
     /// otherwise push only its bottom edge down. Without it (the terminal switch) the top edge stays put, so
     /// the switch does not move from under the mouse.
     /// </summary>
-    private void FitHeight(Control page, bool keepCentre)
+    private void FitHeight(Page page, bool keepCentre)
     {
         if (_baseHeight == 0) _baseHeight = Height;
         var area = Screen.FromControl(this).WorkingArea;
         var middle = Top + Height / 2;
-        Height = Math.Min(_baseHeight + LogicalToDeviceUnits((page as Pages.Page)?.ExtraHeight ?? 0), area.Height);
+        var aroundPage = Height - _content.Height; // title bar, borders and the logos
+        var wanted = Math.Max(_baseHeight + LogicalToDeviceUnits(page.ExtraHeight), aroundPage + page.PreferredHeight);
+        Height = Math.Min(wanted, area.Height);
         if (keepCentre) Top = middle - Height / 2;
         if (Bottom > area.Bottom) Top = area.Bottom - Height;
         if (Top < area.Top) Top = area.Top;
+        page.ArrangeRows();
+    }
+
+    /// <summary>The screen or its working area changed (other resolution, undocked laptop): the buttons must stay on it.</summary>
+    protected override void WndProc(ref Message m)
+    {
+        const int wmSettingChange = 0x001A, wmDisplayChange = 0x007E, spiSetWorkArea = 0x002F;
+        base.WndProc(ref m);
+        if (m.Msg != wmDisplayChange && (m.Msg != wmSettingChange || m.WParam != spiSetWorkArea)) return;
+        BeginInvoke(() =>
+        {
+            if (WindowState == FormWindowState.Normal && _content.Controls.OfType<Page>().FirstOrDefault() is { } page)
+                FitHeight(page, keepCentre: true);
+        });
     }
 
     private void FitProgressHeight() => FitHeight(_progress, keepCentre: false);
