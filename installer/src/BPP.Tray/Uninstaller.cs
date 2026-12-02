@@ -279,9 +279,14 @@ internal static class Uninstaller
             FormBorderStyle = FormBorderStyle.FixedDialog,
             ControlBox = false,
             StartPosition = FormStartPosition.CenterScreen,
-            ClientSize = new Size(380, 90),
             ShowInTaskbar = true,
         };
+        // Suspended until everything is built: WinForms scales to the screen's DPI as soon as the mode is set, and
+        // whatever is sized after that would stay at 96 DPI.
+        form.SuspendLayout();
+        form.AutoScaleDimensions = new SizeF(96F, 96F);
+        form.AutoScaleMode = AutoScaleMode.Dpi;
+        form.ClientSize = new Size(380, 90);
         form.Controls.Add(new Label
         {
             Text = "Odinstalowywanie BPP… To może potrwać do minuty.",
@@ -294,6 +299,7 @@ internal static class Uninstaller
             Location = new Point(16, 48),
             Size = new Size(348, 20),
         });
+        form.ResumeLayout(performLayout: true);
         return form;
     }
 }

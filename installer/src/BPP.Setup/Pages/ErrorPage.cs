@@ -9,6 +9,8 @@ internal sealed record ErrorAction(string Text, Action Run);
 /// </summary>
 internal sealed class ErrorPage : Page
 {
+    protected override int FillMinimum => 100;
+
     public ErrorPage(string title, IReadOnlyList<string> problems, Action showLogs, Action saveLog, Action sendDiagnostics,
         Action? retry, Action close, ErrorAction? extra = null, bool showLogLinks = true)
     {

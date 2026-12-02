@@ -27,6 +27,8 @@ internal sealed class ProgressPage : Page
     /// </summary>
     public override int ExtraHeight => _terminalShown ? 300 : -40;
 
+    protected override int FillMinimum => _terminalShown ? 150 : 0;
+
     /// <param name="heightChanged">Called after <see cref="ExtraHeight"/> changed, so the window can resize.</param>
     public ProgressPage(Action cancel, Action saveLog, Action heightChanged)
     {
@@ -47,6 +49,7 @@ internal sealed class ProgressPage : Page
         {
             Text = ShowTerminalText,
             AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
             MinimumSize = new Size(130, 30),
             Anchor = AnchorStyles.Left,
             Margin = new Padding(0, 0, 14, 0),
